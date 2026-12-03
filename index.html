@@ -1,0 +1,1880 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NODÓSFERA: CONALEP NEZA III — Patio, Zorrito y 4 Edificios</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background:
+        linear-gradient(rgba(7, 18, 29, 0.95), rgba(7, 18, 29, 0.98)),
+        repeating-linear-gradient(0deg, transparent, transparent 39px, #173044 40px),
+        repeating-linear-gradient(90deg, transparent, transparent 39px, #173044 40px);
+      color: #e9f5f2;
+      font-family: Consolas, monospace;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .box {
+      width: 100%;
+      max-width: 1150px;
+      background: #0c1e2b;
+      border: 2px solid #35b8ed;
+      box-shadow: 0 0 32px rgba(53, 184, 237, 0.16);
+      padding: 20px;
+      border-radius: 10px;
+    }
+    .hidden { display: none !important; }
+
+    .menu-header {
+      display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 10px;
+    }
+    .nodosfera-title {
+      font-size: 28px; font-weight: 900; letter-spacing: 2px; text-transform: uppercase;
+      background: linear-gradient(90deg, #42e69b, #35b8ed, #c77dff);
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+      border-bottom: 2px solid #35b8ed; padding-bottom: 4px;
+    }
+    .red-rabbit-pin {
+      display: inline-flex; align-items: center; gap: 8px; background: #3b0912;
+      border: 2px solid #ff3b4a; border-radius: 999px; padding: 5px 12px;
+      color: #ff9aa3; font-size: 12px; font-weight: bold;
+    }
+    .pin-bunny { position: relative; width: 18px; height: 22px; display: inline-block; }
+    .pin-bunny::before, .pin-bunny::after {
+      content: ""; position: absolute; top: 0; width: 5px; height: 10px;
+      background: #ff2d3a; border: 1px solid #ff9aa3; border-radius: 6px 6px 0 0;
+    }
+    .pin-bunny::before { left: 2px; transform: rotate(-10deg); }
+    .pin-bunny::after { right: 2px; transform: rotate(10deg); }
+    .pin-bunny-head {
+      position: absolute; bottom: 1px; left: 2px; width: 14px; height: 12px;
+      background: #ff2d3a; border: 1px solid #ff9aa3; border-radius: 50%;
+    }
+
+    h1 { color: #42e69b; font-size: 22px; margin-bottom: 8px; }
+    h2, h3, h4 { color: #42e69b; }
+    .subtitle { color: #9db7c4; font-size: 12px; line-height: 1.55; margin-bottom: 12px; }
+
+    .grid-cards {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 10px; margin-bottom: 14px;
+    }
+    .card-box {
+      background: #0b1c29; border: 1px solid #2b5470; border-radius: 7px;
+      padding: 12px; display: flex; flex-direction: column; justify-content: space-between;
+      gap: 8px; font-size: 12px;
+    }
+    .card-box p { color: #9db7c4; line-height: 1.4; }
+    .role-selected {
+      border-color: #42e69b !important; box-shadow: 0 0 14px rgba(66, 230, 155, 0.35); background: #102a3b;
+    }
+
+    .top-hud {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 8px; background: #102738; border: 1px solid #254861; padding: 10px 14px;
+      border-radius: 8px; margin-bottom: 12px; font-size: 12px;
+    }
+    .badge {
+      padding: 4px 10px; background: #16384f; border: 1px solid #35b8ed;
+      color: #42e69b; font-weight: bold; border-radius: 5px;
+    }
+    .badge.signal-ok { border-color: #42e69b; color: #42e69b; background: #10382a; }
+    .badge.god { border-color: #ffe380; color: #ffe380; background: #3b2d07; }
+
+    .layout { display: grid; grid-template-columns: 1.85fr 1fr; gap: 14px; align-items: start; }
+    .panel { background: #102738; border: 1px solid #254861; border-radius: 8px; padding: 14px; }
+    canvas {
+      width: 100%; display: block; background: #08131d;
+      border: 1px solid #2d5573; border-radius: 8px; touch-action: none;
+      image-rendering: pixelated;
+    }
+
+    button {
+      padding: 9px 12px; font-family: inherit; font-weight: bold; font-size: 12px;
+      cursor: pointer; background: #42e69b; color: #062018; border: none;
+      border-radius: 6px; transition: 0.14s;
+    }
+    button:hover:not(:disabled) { background: #78ffbd; transform: translateY(-1px); }
+    button:disabled { opacity: 0.38; cursor: not-allowed; }
+    .btn-shop { background: #f4d35e; color: #1f1904; }
+    .btn-shop:hover:not(:disabled) { background: #ffe380; }
+    .btn-inv { background: #c77dff; color: #1a0a2e; }
+    .btn-inv:hover:not(:disabled) { background: #e0aaff; }
+    .secondary { background: #1b394b; color: #e9f5f2; border: 1px solid #3c5d73; }
+    .secondary:hover:not(:disabled) { background: #274f68; }
+
+    .dpad { display: flex; justify-content: center; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+    .dpad button { min-width: 52px; touch-action: none; }
+
+    .log {
+      background: #081520; border-left: 4px solid #35b8ed; padding: 10px 12px;
+      margin-top: 10px; font-size: 12px; line-height: 1.45; border-radius: 4px; min-height: 48px;
+    }
+    .status-list { display: grid; gap: 7px; margin: 10px 0 12px; font-size: 12px; }
+    .status-row {
+      background: #0b1c29; border: 1px solid #224259; padding: 7px 10px;
+      border-radius: 6px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .bar-wrap {
+      background: #1b3140; height: 14px; border: 1px solid #3c5d73;
+      border-radius: 4px; overflow: hidden; margin: 6px 0;
+    }
+    .bar { height: 100%; width: 100%; transition: width 0.2s; }
+    #enemy-bar { background: #ff5267; }
+    #player-bar { background: #42e69b; }
+
+    .arena { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 12px; }
+    .combat-card {
+      background: #102738; border: 1px solid #254861; border-radius: 8px; padding: 14px; text-align: center;
+    }
+    .sprite {
+      width: 106px; height: 106px; margin: 8px auto; position: relative; animation: float 2s infinite ease-in-out;
+    }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+    @keyframes hitShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+    .hit { animation: hitShake 0.28s ease; }
+
+    .enemy-shape { width: 100%; height: 100%; position: relative; }
+    .shape-virus .core {
+      width: 70px; height: 70px; margin: 18px auto; background: #a92549; border: 4px solid #ff5267;
+      border-radius: 30% 45% 25% 40%; box-shadow: 0 0 18px rgba(255, 82, 103, 0.45); position: relative;
+    }
+    .shape-worm .seg { position: absolute; border: 3px solid #f4d35e; background: #7a5419; border-radius: 50%; }
+    .shape-worm .seg1 { width: 28px; height: 28px; top: 52px; left: 10px; }
+    .shape-worm .seg2 { width: 34px; height: 34px; top: 42px; left: 32px; }
+    .shape-worm .seg3 { width: 40px; height: 40px; top: 30px; right: 10px; }
+    .shape-trojan .core {
+      width: 74px; height: 74px; margin: 16px auto; background: #4b1d70; border: 5px solid #c77dff;
+      border-radius: 12px; box-shadow: 0 0 22px rgba(199, 125, 255, 0.5); position: relative;
+    }
+    .shape-hand .palm {
+      width: 66px; height: 52px; position: absolute; bottom: 10px; left: 20px;
+      background: #9b2226; border: 4px solid #ff758f; border-radius: 14px 14px 20px 20px;
+    }
+    .shape-hand .finger {
+      position: absolute; width: 12px; height: 28px; top: 12px;
+      background: #ae2012; border: 2px solid #ffb3c1; border-radius: 7px 7px 2px 2px;
+    }
+    .shape-hand .f1 { left: 20px; transform: rotate(-10deg); }
+    .shape-hand .f2 { left: 34px; height: 34px; top: 8px; }
+    .shape-hand .f3 { left: 48px; height: 35px; top: 7px; transform: rotate(5deg); }
+    .shape-hand .f4 { left: 62px; height: 27px; top: 14px; transform: rotate(12deg); }
+
+    .eye { position: absolute; width: 9px; height: 10px; background: #fff; top: 17px; }
+    .eye.l { left: 13px; }
+    .eye.r { right: 13px; }
+    .eye::after { content: ""; position: absolute; width: 4px; height: 4px; background: #121218; top: 3px; left: 2px; }
+    .mouth { position: absolute; width: 22px; height: 6px; background: #19060e; bottom: 12px; left: 19px; }
+
+    .agent-head { position: absolute; width: 34px; height: 32px; top: 6px; left: 36px; background: #e3b18c; border: 3px solid #162f40; }
+    .agent-visor { position: absolute; width: 32px; height: 9px; top: -5px; left: -2px; background: var(--role-accent, #183a4b); }
+    .agent-body { position: absolute; width: 46px; height: 40px; top: 38px; left: 30px; background: var(--role-suit, #168c70); border: 3px solid #123b3a; }
+    .agent-core { position: absolute; width: 16px; height: 10px; top: 13px; left: 13px; background: var(--role-core, #35b8ed); box-shadow: 0 0 8px var(--role-core, #35b8ed); }
+    .agent-leg { position: absolute; width: 13px; height: 20px; top: 78px; background: var(--role-legs, #254c70); }
+    .agent-leg.l { left: 35px; }
+    .agent-leg.r { right: 35px; }
+
+    .actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-top: 10px; }
+    .answers { display: grid; gap: 8px; margin-top: 10px; }
+    .answers button { text-align: left; }
+
+    .inv-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .inv-tab { background: #1b394b; color: #e9f5f2; border: 1px solid #3c5d73; }
+    .inv-tab.active { background: #42e69b; color: #062018; border-color: #42e69b; }
+    .skill-active { border-color: #42e69b !important; box-shadow: 0 0 10px rgba(66, 230, 155, 0.25); }
+    .skill-locked { opacity: 0.45; }
+    .slot-assign { display: flex; flex-wrap: wrap; gap: 5px; }
+    .slot-btn { padding: 4px 7px; font-size: 11px; background: #1b394b; color: #e9f5f2; border: 1px solid #3c5d73; }
+    .slot-btn.used { background: #42e69b; color: #062018; border-color: #42e69b; }
+
+    .rabbit-banner {
+      background: linear-gradient(90deg, #3d0a0a, #5c1010, #3d0a0a);
+      border: 2px solid #ff3b4a; border-radius: 10px; padding: 14px 18px;
+      margin-bottom: 14px; display: flex; align-items: center; gap: 16px;
+    }
+    .rabbit { position: relative; width: 70px; height: 70px; flex-shrink: 0; animation: rabbitBounce 1.2s infinite ease-in-out; }
+    @keyframes rabbitBounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+    .rabbit-body {
+      width: 46px; height: 38px; background: #ff2d3a; border: 3px solid #9b0000;
+      border-radius: 50% 50% 42% 42%; position: absolute; bottom: 2px; left: 12px;
+    }
+    .rabbit-head {
+      width: 36px; height: 32px; background: #ff2d3a; border: 3px solid #9b0000;
+      border-radius: 50%; position: absolute; top: 2px; left: 17px;
+    }
+    .rabbit-ear {
+      position: absolute; width: 12px; height: 28px; background: #ff2d3a;
+      border: 2px solid #9b0000; border-radius: 50% 50% 0 0; top: -20px;
+    }
+    .rabbit-ear.l { left: 4px; transform: rotate(-16deg); }
+    .rabbit-ear.r { right: 4px; transform: rotate(16deg); }
+    .rabbit-eye { position: absolute; width: 7px; height: 8px; background: #111; border-radius: 50%; top: 10px; }
+    .rabbit-eye.l { left: 6px; }
+    .rabbit-eye.r { right: 6px; }
+    .rabbit-nose { position: absolute; width: 8px; height: 5px; background: #ffb3c1; border-radius: 50%; bottom: 6px; left: 12px; }
+    .rabbit-text strong { display: block; color: #ff9aa3; font-size: 15px; margin-bottom: 4px; }
+    .rabbit-text span { color: #ffd4d9; font-size: 12px; line-height: 1.45; }
+
+    @media (max-width: 820px) { .layout, .arena { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <!-- MENÚ + SELECCIÓN DE ROL -->
+    <div id="menu">
+      <div class="menu-header">
+        <div class="nodosfera-title">NODÓSFERA · CONALEP NEZA III</div>
+        <span class="red-rabbit-pin">
+          <span class="pin-bunny"><span class="pin-bunny-head"></span></span>
+          Nova te espera en la Cafetería del Patio
+        </span>
+      </div>
+      <h1>ELIGE TU ROL — PATIO CON ÁRBOL, CAFETERÍA Y 4 EDIFICIOS</h1>
+      <p class="subtitle">
+        Empiezas en el <strong>Patio Central</strong> con un <strong>árbol en medio</strong> (donde puedes recoger el <strong>Lazo de Hermanos</strong> y tener un <strong>zorrito decorativo</strong> que te sigue),
+        la <strong>Cafetería de Nova</strong> y <strong>4 edificios</strong> (4 pisos cada uno; cada 4.º piso tiene su propio jefe y habilidades). Las habilidades se desbloquean al eliminar enemigos.<br>
+        <strong>Comando secreto (solo teclado):</strong> <code>wwssadfe</code> activa invencibilidad, energía al 100% y +250 CR.
+      </p>
+
+      <div class="grid-cards" id="role-cards"></div>
+      <button type="button" onclick="game.enterPatio()">ENTRAR AL PATIO DE CONALEP NEZA III</button>
+    </div>
+
+    <!-- PATIO CENTRAL -->
+    <div id="patio" class="hidden">
+      <div class="top-hud">
+        <span id="patio-role" class="badge">ROL: CEO</span>
+        <span class="badge">PATIO CENTRAL</span>
+        <span id="patio-fox" class="badge">ZORRITO: NO</span>
+        <span id="patio-kills" class="badge">BAJAS: 0</span>
+        <span id="patio-hp">HP: 120/120</span>
+        <span id="patio-en">EN: 100%</span>
+        <span id="patio-cr" style="color:#f4d35e;font-weight:bold;">CR: 30</span>
+        <span id="patio-god" class="badge god hidden">MODO WWSSADFE ON</span>
+        <button type="button" class="btn-shop" onclick="game.openShop(false)">CAFETERÍA NOVA</button>
+        <button type="button" class="btn-inv" onclick="game.openInventory()">INVENTARIO</button>
+        <button type="button" class="secondary" onclick="game.toMenu()">CAMBIAR ROL</button>
+      </div>
+
+      <div class="layout">
+        <div class="panel">
+          <h2>Patio Central — CONALEP Nezahualcóyotl III</h2>
+          <p class="subtitle" style="margin-bottom:8px;">
+            Camina por el patio o usa los botones de la derecha. En el árbol central puedes obtener el <strong>Lazo de Hermanos</strong>.
+          </p>
+          <canvas id="patio-map" width="720" height="440"></canvas>
+          <div class="dpad">
+            <button type="button" data-key="ArrowLeft">◀</button>
+            <button type="button" data-key="ArrowUp">▲</button>
+            <button type="button" data-key="ArrowDown">▼</button>
+            <button type="button" data-key="ArrowRight">▶</button>
+          </div>
+          <div id="patio-log" class="log">Estás en el patio. Acércate al árbol central para obtener el Lazo de Hermanos.</div>
+        </div>
+
+        <div class="panel">
+          <h3>Elegir Edificio</h3>
+          <div class="status-list" id="building-buttons"></div>
+          <div class="status-list">
+            <button type="button" id="btn-tree-bond" class="secondary" onclick="game.claimTreeBond()">Árbol Central: Obtener Lazo de Hermanos (Zorrito)</button>
+            <button type="button" class="btn-shop" onclick="game.openShop(false)">Ir a Cafetería de Nova</button>
+          </div>
+          <div class="status-list">
+            <div class="status-row"><span>Estilo del rol:</span><strong id="patio-style-name">-</strong></div>
+            <div class="status-row"><span>Habilidad especial:</span><strong id="patio-role-skill">-</strong></div>
+            <div class="status-row"><span>Mascota decorativa:</span><strong id="patio-pet-status">Sin zorrito</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXPLORACIÓN EN LABERINTO -->
+    <div id="explore" class="hidden">
+      <div class="top-hud">
+        <span id="hud-role" class="badge">ROL: CEO</span>
+        <span id="hud-building" class="badge">EDIFICIO A (1/4)</span>
+        <span id="hud-floor" class="badge">PISO 1 / 4</span>
+        <span id="hud-signal" class="badge">SEÑAL: PENDIENTE</span>
+        <span id="hud-kills" class="badge">BAJAS: 0</span>
+        <span id="hud-hp">HP: 100/100</span>
+        <span id="hud-en">EN: 100%</span>
+        <span id="hud-cr" style="color:#f4d35e;font-weight:bold;">CR: 20</span>
+        <span id="hud-god" class="badge god hidden">MODO WWSSADFE ON</span>
+        <button type="button" class="btn-inv" onclick="game.openInventory()">INVENTARIO</button>
+        <button type="button" class="btn-shop" onclick="game.openShop(false)">CAFETERÍA</button>
+        <button type="button" class="secondary" onclick="game.enterPatio()">PATIO</button>
+      </div>
+
+      <div class="layout">
+        <div class="panel">
+          <h2 id="room-title">Edificio A — Piso 1</h2>
+          <p class="subtitle" id="room-desc" style="margin-bottom:8px;">
+            Conecta la SEÑAL (verde) y camina sobre la SALIDA (dorada) para avanzar. Al conectar la señal puedes salir aunque queden enemigos.
+          </p>
+          <canvas id="map" width="720" height="440"></canvas>
+          <div class="dpad">
+            <button type="button" data-key="ArrowLeft">◀</button>
+            <button type="button" data-key="ArrowUp">▲</button>
+            <button type="button" data-key="ArrowDown">▼</button>
+            <button type="button" data-key="ArrowRight">▶</button>
+          </div>
+          <div id="map-log" class="log">Explora el laberinto con WASD o flechas.</div>
+        </div>
+
+        <div class="panel">
+          <h3>Estado del Piso</h3>
+          <div class="status-list">
+            <div class="status-row"><span>Dificultad:</span><strong id="st-diff">1.00×</strong></div>
+            <div class="status-row"><span>Enemigos en piso:</span><strong id="st-enemies">0</strong></div>
+            <div class="status-row"><span>Enemigos eliminados:</span><strong id="st-kills">0</strong></div>
+            <div class="status-row"><span>Señal del piso:</span><strong id="st-signal">Desconectada</strong></div>
+            <div class="status-row"><span>Salida:</span><strong id="st-exit">Al conectar señal</strong></div>
+          </div>
+
+          <h3>Reto de Señal de Red</h3>
+          <p class="subtitle" id="signal-prompt" style="margin-bottom:8px;">
+            Acércate al nodo verde de SEÑAL para conectar la red del piso.
+          </p>
+          <div id="signal-quiz" class="answers"></div>
+          <p id="signal-feedback" class="log" style="min-height:40px;"></p>
+
+          <div id="exit-instruction-box" class="log hidden" style="margin-top:10px;border-left-color:#f4d35e;color:#ffe380;">
+            Camina sobre la <strong>SALIDA</strong> dorada en el mapa para avanzar.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COMBATE POR TURNOS -->
+    <div id="battle" class="hidden">
+      <div class="top-hud">
+        <span id="bat-stage" class="badge">EDIFICIO A · PISO 1</span>
+        <span id="bat-turn">TURNO DEL JUGADOR</span>
+        <span id="bat-energy">ENERGÍA: 100%</span>
+        <span id="bat-credits" style="color:#f4d35e;font-weight:bold;">CRÉDITOS: 0 CR</span>
+        <button type="button" class="btn-inv" onclick="game.openInventory()">INVENTARIO</button>
+      </div>
+
+      <div class="arena">
+        <div class="combat-card">
+          <small id="enemy-tag" style="color:#9db7c4;">AMENAZA DIGITAL</small>
+          <h3 id="enemy-name">VIRUS X</h3>
+          <div id="enemy-sprite" class="sprite">
+            <div id="enemy-shape" class="enemy-shape shape-virus"></div>
+          </div>
+          <div class="bar-wrap"><div id="enemy-bar" class="bar"></div></div>
+          <span id="enemy-hp">100 / 100</span>
+        </div>
+
+        <div class="combat-card">
+          <small id="player-role-label" style="color:#9db7c4;">ROL: CEO</small>
+          <h3 id="player-style-title">AGENTE NODÓSFERA</h3>
+          <div id="player-sprite" class="sprite">
+            <div class="agent-head"><div class="agent-visor"></div></div>
+            <div class="agent-body"><div class="agent-core"></div></div>
+            <div class="agent-leg l"></div>
+            <div class="agent-leg r"></div>
+          </div>
+          <div class="bar-wrap"><div id="player-bar" class="bar"></div></div>
+          <span id="player-hp">100 / 100</span>
+        </div>
+      </div>
+
+      <div id="battle-log" class="log">¡Amenaza interceptada!</div>
+
+      <div id="battle-actions" class="actions">
+        <button type="button" id="btn-1" onclick="game.act(1)">[1]</button>
+        <button type="button" id="btn-2" onclick="game.act(2)">[2]</button>
+        <button type="button" id="btn-3" onclick="game.act(3)">[3]</button>
+        <button type="button" id="btn-4" onclick="game.act(4)">[4]</button>
+        <button type="button" id="btn-5" onclick="game.act(5)" style="grid-column: span 2;">[5]</button>
+      </div>
+
+      <div id="battle-end" class="panel hidden" style="margin-top:12px;text-align:center;">
+        <h3 id="end-title"></h3>
+        <p id="end-desc" class="subtitle" style="margin:8px 0 12px;"></p>
+        <button type="button" id="btn-after-battle" onclick="game.finishBattle()">CONTINUAR EXPLORACIÓN</button>
+        <button type="button" id="btn-retry-battle" class="hidden" onclick="game.retryBattle()">REINTENTAR PISO</button>
+      </div>
+    </div>
+
+    <!-- INVENTARIO -->
+    <div id="inventory" class="hidden">
+      <div class="top-hud">
+        <span class="badge">INVENTARIO DEL AGENTE</span>
+        <span id="inv-kills" class="badge">BAJAS: 0</span>
+        <span id="inv-cr" style="color:#f4d35e;font-weight:bold;">CRÉDITOS: 0 CR</span>
+      </div>
+      <div class="inv-tabs">
+        <button type="button" class="inv-tab active" onclick="game.showInvTab('slots')">SLOTS 1-5</button>
+        <button type="button" class="inv-tab" onclick="game.showInvTab('weapons')">ARMAS</button>
+        <button type="button" class="inv-tab" onclick="game.showInvTab('heal')">CURACIÓN</button>
+        <button type="button" class="inv-tab" onclick="game.showInvTab('skills')">HABILIDADES</button>
+      </div>
+      <div id="tab-slots" class="inv-tab-content">
+        <p class="subtitle">Desbloquea habilidades matando enemigos y asígnalas a un slot (S1-S5) para usarlas en combate.</p>
+        <div class="grid-cards" id="inv-slots-grid"></div>
+      </div>
+      <div id="tab-weapons" class="inv-tab-content hidden">
+        <div class="grid-cards" id="inv-weapons-grid"></div>
+      </div>
+      <div id="tab-heal" class="inv-tab-content hidden">
+        <div class="grid-cards" id="inv-heal-grid"></div>
+      </div>
+      <div id="tab-skills" class="inv-tab-content hidden">
+        <div class="grid-cards" id="inv-skills-grid"></div>
+      </div>
+      <button type="button" onclick="game.closeInventory()">REGRESAR</button>
+    </div>
+
+    <!-- CAFETERÍA NOVA -->
+    <div id="shop" class="hidden">
+      <div class="top-hud">
+        <span class="badge">CAFETERÍA DEL PATIO · TIENDA ECO-TECH</span>
+        <span id="shop-cr" style="color:#f4d35e;font-weight:bold;">CRÉDITOS: 0 CR</span>
+      </div>
+      <div class="rabbit-banner">
+        <div class="rabbit">
+          <div class="rabbit-ear l"></div>
+          <div class="rabbit-ear r"></div>
+          <div class="rabbit-head">
+            <div class="rabbit-eye l"></div>
+            <div class="rabbit-eye r"></div>
+            <div class="rabbit-nose"></div>
+          </div>
+          <div class="rabbit-body"></div>
+        </div>
+        <div class="rabbit-text">
+          <strong>¡Hola! Soy Nova</strong>
+          <span>Bienvenido a la Cafetería de CONALEP Neza III. Puedes salir cuando gustes usando el botón REGRESAR.</span>
+        </div>
+      </div>
+      <div id="shop-msg" class="log" style="margin-bottom:12px;">Elige lo que necesites en la cafetería.</div>
+
+      <h4>CURACIÓN Y RECARGA</h4>
+      <div class="grid-cards">
+        <div class="card-box">
+          <div><h4>Aire Comprimido</h4><p>Restaura +35 HP.</p></div>
+          <button type="button" onclick="game.buyItem('air', 15)">COMPRAR (15 CR)</button>
+        </div>
+        <div class="card-box">
+          <div><h4>Alcohol Isopropílico</h4><p>Restaura +55 HP y +25% Energía.</p></div>
+          <button type="button" onclick="game.buyItem('alcohol', 25)">COMPRAR (25 CR)</button>
+        </div>
+      </div>
+
+      <h4>ARMAS DE LIMPIEZA TÉCNICA</h4>
+      <div class="grid-cards" id="weapons-grid"></div>
+
+      <button type="button" id="btn-exit-shop" onclick="game.closeShop()">REGRESAR</button>
+    </div>
+  </div>
+
+  <script>
+    const ROLES = {
+      ceo: {
+        id: "ceo", name: "CEO", styleName: "Saco Dorado & Visor Ámbar",
+        suit: "#8c6516", accent: "#f4d35e", core: "#ffe380", legs: "#3b2d07",
+        hpBonus: 20, dmgMult: 1.15, creditBonus: 10,
+        skillId: "decreto_ejecutivo", skillName: "Decreto Ejecutivo", skillDesc: "Daño ×2.35 + +15% EN · Coste 30%."
+      },
+      administracion: {
+        id: "administracion", name: "Administración", styleName: "Uniforme Azul Corporativo",
+        suit: "#1d5fa8", accent: "#6ec1ff", core: "#35b8ed", legs: "#14375e",
+        hpBonus: 15, dmgMult: 1.0, creditBonus: 18,
+        skillId: "auditoria_total", skillName: "Auditoría Total", skillDesc: "Cura +35 HP + +20% EN · Coste 20%."
+      },
+      marketing: {
+        id: "marketing", name: "Marketing", styleName: "Chaqueta Magenta Creativa",
+        suit: "#9e2464", accent: "#ff9ed2", core: "#ff5ca8", legs: "#4d1130",
+        hpBonus: 5, dmgMult: 1.1, creditBonus: 14,
+        skillId: "onda_viral", skillName: "Onda Viral", skillDesc: "Daño ×1.95 + Escudo · Coste 25%."
+      },
+      informatica: {
+        id: "informatica", name: "Informática", styleName: "Cibertraje Verde Terminal",
+        suit: "#168c70", accent: "#88ffd0", core: "#42e69b", legs: "#123b3a",
+        hpBonus: 10, dmgMult: 1.25, creditBonus: 12,
+        skillId: "sobrecarga_red", skillName: "Sobrecarga de Red", skillDesc: "Daño ×2.6 · Coste 35%."
+      }
+    };
+
+    const BUILDINGS = [
+      { code: "A", name: "Edificio A — Cableado", floors: ["Piso 1: Entrada", "Piso 2: Lab UTP", "Piso 3: Rack", "Piso 4: Azotea"] },
+      { code: "B", name: "Edificio B — Switching", floors: ["Piso 1: Vestíbulo", "Piso 2: Topologías", "Piso 3: Conmutación", "Piso 4: Fibra"] },
+      { code: "C", name: "Edificio C — IP & Redes", floors: ["Piso 1: Recepción IP", "Piso 2: Subredes", "Piso 3: DHCP/DNS", "Piso 4: Enrutamiento"] },
+      { code: "D", name: "Edificio D — Diagnóstico & Jefe", floors: ["Piso 1: Pruebas ICMP", "Piso 2: Perímetro", "Piso 3: Control", "Piso 4: Núcleo Final"] }
+    ];
+
+    // Jefe distinto en cada 4.º piso (bIdx 0..3, fIdx === 3) con habilidades propias
+    const FLOOR_4_BOSSES = [
+      {
+        name: "cortocircuito_x.exe",
+        shape: "shape-virus",
+        hpBase: 195,
+        minDmg: 12,
+        maxDmg: 18,
+        skillName: "Corto de Voltaje",
+        skillDesc: "Descarga eléctrica que añade daño extra y agota 10% de energía."
+      },
+      {
+        name: "gusano_trama.exe",
+        shape: "shape-worm",
+        hpBase: 225,
+        minDmg: 14,
+        maxDmg: 21,
+        skillName: "Inyección de Trama",
+        skillDesc: "Satura el puerto de red y golpea con doble ráfaga."
+      },
+      {
+        name: "troyano_ruta.exe",
+        shape: "shape-trojan",
+        hpBase: 255,
+        minDmg: 16,
+        maxDmg: 24,
+        skillName: "Suplantación IP",
+        skillDesc: "Redirige paquetes y drena 15% de energía del agente."
+      },
+      {
+        name: "me dule lamano.exe",
+        shape: "shape-hand",
+        hpBase: 300,
+        minDmg: 19,
+        maxDmg: 29,
+        skillName: "Golpe de Calambre",
+        skillDesc: "Impacto pesado del núcleo con onda de choque."
+      }
+    ];
+
+    const QUESTIONS_BY_BUILDING = [
+      [
+        { q: "[Edif A · Piso 1] ¿Qué conector usa un cable de red UTP estándar?", opts: ["RJ45 (8 pines)", "Conector coaxial BNC", "Puerto serie DB9"], ans: 0 },
+        { q: "[Edif A · Piso 2] En el cableado T568B, ¿qué par va en los pines 1 y 2?", opts: ["Blanco/verde y verde", "Blanco/naranja y naranja", "Azul y blanco/azul"], ans: 1 },
+        { q: "[Edif A · Piso 3] ¿Cuál es el límite habitual de distancia en un enlace UTP?", opts: ["25 metros", "500 metros", "100 metros"], ans: 2 },
+        { q: "[Edif A · Piso 4] ¿Para qué sirve un panel de parcheo (patch panel) en el rack?", opts: ["Convertir señal analógica a TV", "Organizar y terminar cables estructurados", "Generar direcciones IP públicas"], ans: 1 }
+      ],
+      [
+        { q: "[Edif B · Piso 1] ¿En qué tabla se apoya un switch para enviar tramas al puerto correcto?", opts: ["Tabla de direcciones MAC", "Tabla de rutas OSPF", "Registro de cookies"], ans: 0 },
+        { q: "[Edif B · Piso 2] ¿Qué topología conecta cada nodo a un punto central de distribución?", opts: ["Anillo token", "Bus pasivo", "Estrella"], ans: 2 },
+        { q: "[Edif B · Piso 3] ¿Qué función cumple un enlace trunk entre switches?", opts: ["Transportar tráfico de varias VLAN", "Alimentar cámaras de seguridad", "Bloquear todo el tráfico ARP"], ans: 0 },
+        { q: "[Edif B · Piso 4] ¿Qué ventaja principal ofrece la fibra óptica frente al cobre UTP?", opts: ["Menor costo que un cable de timbre", "Inmunidad a interferencia electromagnética", "No requiere conectores en ningún extremo"], ans: 1 }
+      ],
+      [
+        { q: "[Edif C · Piso 1] ¿Cuál de estas direcciones pertenece al rango privado IPv4?", opts: ["192.168.10.24", "8.8.4.4", "1.1.1.1"], ans: 0 },
+        { q: "[Edif C · Piso 2] ¿Cuántos bits de host quedan en una subred con máscara /24?", opts: ["16 bits", "8 bits", "24 bits"], ans: 1 },
+        { q: "[Edif C · Piso 3] ¿Qué protocolo asigna IP y máscara de forma automática a los equipos?", opts: ["FTP", "SMTP", "DHCP"], ans: 2 },
+        { q: "[Edif C · Piso 4] ¿Qué dispositivo interconecta distintas redes IP y toma decisiones de ruta?", opts: ["Switch de capa 2", "Router", "Hub repetidor"], ans: 1 }
+      ],
+      [
+        { q: "[Edif D · Piso 1] ¿Qué comando verifica conectividad básica usando paquetes ICMP?", opts: ["ping", "ipconfig /release", "chmod"], ans: 0 },
+        { q: "[Edif D · Piso 2] ¿Qué ocurre si dos equipos en la misma LAN tienen la misma IP?", opts: ["Se duplica el ancho de banda", "Ocurre un conflicto de IP duplicada", "Se apaga el servidor DNS"], ans: 1 },
+        { q: "[Edif D · Piso 3] ¿Qué herramienta comprueba la continuidad de cada hilo en un cable UTP?", opts: ["Probador de cable / certificador", "Desarmador de cruz", "Multímetro de pared"], ans: 0 },
+        { q: "[Edif D · Piso 4] ¿Qué práctica ayuda a aislar fallos de red antes de cambiar hardware?", opts: ["Reiniciar todo sin revisar", "Probar por capas: enlace, IP y ruta", "Desconectar el switch principal al azar"], ans: 1 }
+      ]
+    ];
+
+    const WEAPONS = [
+      { id: "blower", name: "Soplador Térmico", dmg: 26, cost: 45, desc: "Chorro caliente para polvo." },
+      { id: "brush", name: "Cepillo Antiestático", dmg: 34, cost: 70, desc: "Fibra de carbono antiestática." },
+      { id: "laser", name: "Láser Limpia-Circuitos", dmg: 44, cost: 95, desc: "Haz concentrado de precisión." },
+      { id: "cannon", name: "Cañón de Pulso Eco", dmg: 56, cost: 130, desc: "Descarga de alto poder." }
+    ];
+
+    // Las habilidades se desbloquean por killsNeeded (enemigos eliminados)
+    const ACTIONS = {
+      attack: { id: "attack", name: "Atacar", desc: "Golpe con arma equipada.", type: "attack", cost: 0 },
+      defend: { id: "defend", name: "Escudo Antiestático", desc: "90% defensa + contraataque.", type: "defend", cost: 0 },
+      air: { id: "air", name: "Aire Comprimido", desc: "+35 HP.", type: "item", item: "air", cost: 0 },
+      alcohol: { id: "alcohol", name: "Alcohol Isopropílico", desc: "+55 HP y +25% Energía.", type: "item", item: "alcohol", cost: 0 },
+
+      decreto_ejecutivo: { id: "decreto_ejecutivo", name: "Decreto Ejecutivo", desc: "Daño ×2.35 + +15% EN · Coste 30%.", type: "skill", cost: 30, mult: 2.35, energyGain: 15, roleOnly: "ceo", killsNeeded: 1 },
+      auditoria_total: { id: "auditoria_total", name: "Auditoría Total", desc: "Cura +35 HP + +20% EN · Coste 20%.", type: "skill", cost: 20, mult: 0, heal: 35, energyGain: 20, roleOnly: "administracion", killsNeeded: 1 },
+      onda_viral: { id: "onda_viral", name: "Onda Viral", desc: "Daño ×1.95 + Escudo · Coste 25%.", type: "skill", cost: 25, mult: 1.95, giveShield: true, roleOnly: "marketing", killsNeeded: 1 },
+      sobrecarga_red: { id: "sobrecarga_red", name: "Sobrecarga de Red", desc: "Daño ×2.6 · Coste 35%.", type: "skill", cost: 35, mult: 2.6, roleOnly: "informatica", killsNeeded: 1 },
+
+      descarga: { id: "descarga", name: "Descarga Digital", desc: "Daño ×1.85 · Coste 30%.", type: "skill", cost: 30, mult: 1.85, killsNeeded: 1 },
+      sobrecarga: { id: "sobrecarga", name: "Sobrecarga de Núcleo", desc: "Daño ×2.2 · Coste 45%.", type: "skill", cost: 45, mult: 2.2, killsNeeded: 2 },
+      pulso_limpio: { id: "pulso_limpio", name: "Pulso de Limpieza", desc: "Daño ×1.4 + 12 HP · Coste 20%.", type: "skill", cost: 20, mult: 1.4, heal: 12, killsNeeded: 3 },
+      virus_reverso: { id: "virus_reverso", name: "Virus Reverso", desc: "Daño ×1.6 + 15 EN · Coste 25%.", type: "skill", cost: 25, mult: 1.6, energySteal: 15, killsNeeded: 4 },
+      rayo_ion: { id: "rayo_ion", name: "Rayo Ionizante", desc: "Daño ×2.0 · Coste 35%.", type: "skill", cost: 35, mult: 2.0, killsNeeded: 5 },
+      explosion_datos: { id: "explosion_datos", name: "Explosión de Datos", desc: "Daño ×2.4 · Coste 50%.", type: "skill", cost: 50, mult: 2.4, killsNeeded: 6 },
+      regeneracion: { id: "regeneracion", name: "Regeneración Rápida", desc: "Cura 40 HP · Coste 25%.", type: "skill", cost: 25, mult: 0, heal: 40, killsNeeded: 3 },
+      campo_estatico: { id: "campo_estatico", name: "Campo Estático", desc: "Daño ×1.3 + Escudo · Coste 20%.", type: "skill", cost: 20, mult: 1.3, giveShield: true, killsNeeded: 4 },
+      hackeo: { id: "hackeo", name: "Hackeo de Sistema", desc: "Daño ×1.7 + 20 EN · Coste 15%.", type: "skill", cost: 15, mult: 1.7, energyGain: 20, killsNeeded: 5 },
+      tormenta: { id: "tormenta", name: "Tormenta de Bytes", desc: "Daño ×2.1 · Coste 40%.", type: "skill", cost: 40, mult: 2.1, killsNeeded: 7 },
+      inyeccion: { id: "inyeccion", name: "Inyección de Código", desc: "Daño ×1.9 + 20 HP · Coste 30%.", type: "skill", cost: 30, mult: 1.9, heal: 20, killsNeeded: 8 },
+      purificacion: { id: "purificacion", name: "Purificación Total", desc: "Daño ×1.5 + 30 HP + 10 EN · Coste 35%.", type: "skill", cost: 35, mult: 1.5, heal: 30, energyGain: 10, killsNeeded: 9 },
+      bombardeo: { id: "bombardeo", name: "Bombardeo de Paquetes", desc: "Daño ×2.6 · Coste 55%.", type: "skill", cost: 55, mult: 2.6, killsNeeded: 10 },
+      nucleo_omega: { id: "nucleo_omega", name: "Núcleo Omega", desc: "Daño ×3.0 · Coste 70%.", type: "skill", cost: 70, mult: 3.0, killsNeeded: 12 }
+    };
+
+    const LABYRINTH_TEMPLATES = [
+      [
+        "111111111111111111",
+        "100001000000100001",
+        "101101011110101101",
+        "100100000010000101",
+        "110111111011110111",
+        "100000001000000001",
+        "101111011110111101",
+        "100001000000100001",
+        "101101110111101101",
+        "100000000000000001",
+        "111111111111111111"
+      ],
+      [
+        "111111111111111111",
+        "101000000100000101",
+        "101011110101110101",
+        "100010000100010001",
+        "111010111111010111",
+        "100000100000010001",
+        "101111101110111101",
+        "100000001000000001",
+        "101110111011101101",
+        "100000100000100001",
+        "111111111111111111"
+      ],
+      [
+        "111111111111111111",
+        "100000100000001001",
+        "101110101111101011",
+        "101000001000100001",
+        "101011111010111101",
+        "100010000010000001",
+        "111010111111011101",
+        "100010000000010001",
+        "101111101111010111",
+        "100000001000000001",
+        "111111111111111111"
+      ],
+      [
+        "111111111111111111",
+        "100010000010000001",
+        "101010111010111101",
+        "101000100000100001",
+        "101111101111101111",
+        "100000001000000001",
+        "101110111011111011",
+        "101000100000001001",
+        "101011101111101011",
+        "100000000000100001",
+        "111111111111111111"
+      ]
+    ];
+
+    const AGENT_PIXELS = [
+      "..HHHHHH..",
+      ".HVVVVVVH.",
+      ".HHHHHHHH.",
+      "..HSSSS..",
+      ".SSSSCCSS.",
+      ".SSSSSSSS.",
+      "..LLLLLL..",
+      "..LL..LL.."
+    ];
+
+    const FOX_PIXELS = [
+      ".FF....FF.",
+      ".FFF..FFF.",
+      ".FFFFFFFF.",
+      "..FWWFFWW.",
+      ".FFFFFFFF.",
+      "WWFFFFFF..",
+      ".FF....FF."
+    ];
+
+    const TREE_PIXELS = [
+      "...GGGGGG...",
+      "..GGGGGGGG..",
+      ".GGGGGGGGGG.",
+      "GGGGGGGGGGGG",
+      ".GGGGGGGGGG.",
+      "....BBBB....",
+      "....BBBB...."
+    ];
+
+    const VIRUS_PIXELS = [
+      "..V....V..",
+      "...V..V...",
+      "..VVVVVV..",
+      ".VVWWWWVV.",
+      "VVVVVVVVVV",
+      ".VVDDDDVV.",
+      "...V..V...",
+      "..V....V.."
+    ];
+
+    const TILE = 40;
+    const DIRS = [
+      { dx: 1, dy: 0 },
+      { dx: -1, dy: 0 },
+      { dx: 0, dy: 1 },
+      { dx: 0, dy: -1 }
+    ];
+
+    const game = {
+      selectedRoleId: "ceo",
+      initializedPlayer: false,
+      mode: "menu",
+      prevMode: "patio",
+      enteredShopByWalk: false,
+      completedBuildings: [false, false, false, false],
+      hasSiblingBond: false,
+      enemiesDefeated: 0,
+      bIdx: 0,
+      fIdx: 0,
+      grid: [],
+      signalConnected: false,
+      currentQuestion: null,
+      patioPos: { x: 360, y: 335 },
+      patioFox: { x: 332, y: 335 },
+      playerPos: { x: 60, y: 60 },
+      mazeFox: { x: 40, y: 60 },
+      signalNode: { x: 660, y: 380 },
+      exitDoor: { x: 660, y: 60 },
+      enemies: [],
+      activeEnemyIdx: null,
+      keys: {},
+      cheatBuffer: "",
+      godMode: false,
+      lastTime: 0,
+      invuln: 0,
+      selectedSkillForSlot: "decreto_ejecutivo",
+      slots: ["attack", "defend", "decreto_ejecutivo", "air", "alcohol"],
+      p: {
+        roleId: "ceo",
+        hp: 120, maxHp: 120,
+        energy: 100,
+        shield: false,
+        air: 2,
+        alcohol: 1,
+        credits: 30,
+        weaponName: "Pulso Básico",
+        weaponDmg: 20,
+        dmgMult: 1.15,
+        creditBonus: 10,
+        ownedWeapons: ["base"]
+      },
+      e: {
+        name: "", hp: 100, maxHp: 100, minDmg: 8, maxDmg: 14,
+        shape: "shape-virus", isBoss: false, bossIdx: 0,
+        skillName: "", skillDesc: ""
+      },
+      turn: true,
+      timer: null,
+      battleWon: false,
+
+      el(id) { return document.getElementById(id); },
+      stageNumber() { return this.bIdx * 4 + this.fIdx + 1; },
+      difficultyMult() { return Number((1 + (this.stageNumber() - 1) * 0.14).toFixed(2)); },
+
+      isSkillUnlocked(sk) {
+        if (!sk || sk.type !== "skill") return true;
+        const roleOk = !sk.roleOnly || sk.roleOnly === this.p.roleId;
+        const killsOk = this.enemiesDefeated >= (sk.killsNeeded || 0);
+        return roleOk && killsOk;
+      },
+
+      drawPixelSprite(ctx, matrix, centerX, centerY, pxSize, palette) {
+        const rows = matrix.length;
+        const cols = matrix[0].length;
+        const startX = Math.round(centerX - (cols * pxSize) / 2);
+        const startY = Math.round(centerY - (rows * pxSize) / 2);
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const ch = matrix[r][c];
+            if (ch !== "." && palette[ch]) {
+              ctx.fillStyle = palette[ch];
+              ctx.fillRect(startX + c * pxSize, startY + r * pxSize, pxSize, pxSize);
+            }
+          }
+        }
+      },
+
+      applyRoleTheme() {
+        const r = ROLES[this.p.roleId] || ROLES.ceo;
+        const box = document.querySelector(".box");
+        box.style.setProperty("--role-suit", r.suit);
+        box.style.setProperty("--role-accent", r.accent);
+        box.style.setProperty("--role-core", r.core);
+        box.style.setProperty("--role-legs", r.legs);
+      },
+
+      renderRoleCards() {
+        const wrap = this.el("role-cards");
+        wrap.replaceChildren();
+        Object.values(ROLES).forEach(r => {
+          const card = document.createElement("div");
+          card.className = "card-box " + (this.selectedRoleId === r.id ? "role-selected" : "");
+          card.innerHTML = `
+            <div>
+              <h4>${r.name}</h4>
+              <p><strong>Estilo:</strong> ${r.styleName}</p>
+              <p>HP: +${r.hpBonus} · Daño: ×${r.dmgMult} · Bono: +${r.creditBonus} CR</p>
+              <p style="margin-top:4px;color:#42e69b;"><strong>Habilidad (1 baja):</strong> ${r.skillName} (${r.skillDesc})</p>
+            </div>
+          `;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = this.selectedRoleId === r.id ? "SELECCIONADO" : `ELEGIR ${r.name.toUpperCase()}`;
+          btn.onclick = () => {
+            this.selectedRoleId = r.id;
+            this.renderRoleCards();
+          };
+          card.appendChild(btn);
+          wrap.appendChild(card);
+        });
+      },
+
+      showView(name) {
+        ["menu", "patio", "explore", "battle", "inventory", "shop"].forEach(v => {
+          this.el(v).classList.toggle("hidden", v !== name);
+        });
+        this.mode = name;
+      },
+
+      toMenu() {
+        clearTimeout(this.timer);
+        this.keys = {};
+        this.initializedPlayer = false;
+        this.renderRoleCards();
+        this.showView("menu");
+      },
+
+      enterPatio() {
+        clearTimeout(this.timer);
+        this.keys = {};
+        this.enteredShopByWalk = false;
+        if (!this.initializedPlayer) {
+          const r = ROLES[this.selectedRoleId] || ROLES.ceo;
+          const maxHp = 100 + r.hpBonus;
+          this.godMode = false;
+          this.cheatBuffer = "";
+          this.completedBuildings = [false, false, false, false];
+          this.hasSiblingBond = false;
+          this.enemiesDefeated = 0;
+          this.selectedSkillForSlot = r.skillId;
+          this.slots = ["attack", "defend", r.skillId, "air", "alcohol"];
+          this.p = {
+            roleId: r.id,
+            hp: maxHp,
+            maxHp,
+            energy: 100,
+            shield: false,
+            air: 2,
+            alcohol: 1,
+            credits: 20 + r.creditBonus,
+            weaponName: "Pulso Básico",
+            weaponDmg: 20,
+            dmgMult: r.dmgMult,
+            creditBonus: r.creditBonus,
+            ownedWeapons: ["base"]
+          };
+          this.initializedPlayer = true;
+        }
+        this.applyRoleTheme();
+        this.patioPos = { x: 360, y: 335 };
+        this.patioFox = { x: 332, y: 335 };
+        this.renderBuildingButtons();
+        this.syncPatioHud();
+        this.showView("patio");
+      },
+
+      renderBuildingButtons() {
+        const wrap = this.el("building-buttons");
+        wrap.replaceChildren();
+        BUILDINGS.forEach((b, idx) => {
+          const done = this.completedBuildings[idx];
+          const bossName = FLOOR_4_BOSSES[idx].name;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = `${b.name} · Jefe P4: ${bossName} ${done ? "(✓)" : ""}`;
+          btn.onclick = () => this.enterBuilding(idx);
+          wrap.appendChild(btn);
+        });
+      },
+
+      claimTreeBond() {
+        if (this.hasSiblingBond) {
+          this.el("patio-log").textContent = "Ya tienes el Lazo de Hermanos. Tu zorrito decorativo te sigue a todas partes.";
+          return;
+        }
+        this.hasSiblingBond = true;
+        this.syncPatioHud();
+        this.el("patio-log").textContent = "¡Obtuviste el Lazo de Hermanos del árbol! Un zorrito decorativo ahora te sigue (sin efecto en combate).";
+      },
+
+      syncPatioHud() {
+        const r = ROLES[this.p.roleId] || ROLES.ceo;
+        this.el("patio-role").textContent = `ROL: ${r.name.toUpperCase()}`;
+        this.el("patio-fox").textContent = this.hasSiblingBond ? "ZORRITO: SIGUIENDO" : "ZORRITO: NO";
+        this.el("patio-kills").textContent = `BAJAS: ${this.enemiesDefeated}`;
+        this.el("patio-hp").textContent = `HP: ${this.p.hp}/${this.p.maxHp}`;
+        this.el("patio-en").textContent = `EN: ${this.p.energy}%`;
+        this.el("patio-cr").textContent = `CR: ${this.p.credits}`;
+        this.el("patio-god").classList.toggle("hidden", !this.godMode);
+        this.el("patio-style-name").textContent = r.styleName;
+        this.el("patio-role-skill").textContent = r.skillName;
+        this.el("patio-pet-status").textContent = this.hasSiblingBond ? "Lazo de Hermanos (Zorrito)" : "Sin zorrito";
+        this.el("btn-tree-bond").textContent = this.hasSiblingBond
+          ? "Lazo de Hermanos Obtenido ✓ (Zorrito activo)"
+          : "Árbol Central: Obtener Lazo de Hermanos (Zorrito)";
+      },
+
+      enterBuilding(bIdx) {
+        this.keys = {};
+        this.bIdx = bIdx;
+        this.fIdx = 0;
+        this.applyRoleTheme();
+        this.setupFloor();
+        this.showView("explore");
+      },
+
+      buildLabyrinth(stageIdx) {
+        const base = LABYRINTH_TEMPLATES[stageIdx % LABYRINTH_TEMPLATES.length].map(row => row.split(""));
+        if (stageIdx % 2 === 1 && base[3][7] === "1") base[3][7] = "0";
+        if (stageIdx % 3 === 1 && base[5][9] === "1") base[5][9] = "0";
+        if (stageIdx % 2 === 0 && base[7][9] === "1") base[7][9] = "0";
+        base[1][1] = "0";
+        base[9][16] = "0";
+        base[1][16] = "0";
+        return base;
+      },
+
+      canCellWalk(col, row) {
+        if (row < 0 || row >= this.grid.length || col < 0 || col >= this.grid[0].length) return false;
+        return this.grid[row][col] === "0";
+      },
+
+      pickEnemyDirection(col, row, currentDir, forbidReverse = true) {
+        const options = [];
+        for (const d of DIRS) {
+          if (forbidReverse && currentDir && d.dx === -currentDir.dx && d.dy === -currentDir.dy) continue;
+          if (this.canCellWalk(col + d.dx, row + d.dy)) options.push(d);
+        }
+        if (options.length > 0) {
+          return options[Math.floor(Math.random() * options.length)];
+        }
+        const back = DIRS.filter(d => this.canCellWalk(col + d.dx, row + d.dy));
+        return back.length > 0 ? back[0] : { dx: 0, dy: 0 };
+      },
+
+      setupFloor() {
+        const st = this.stageNumber();
+        const diff = this.difficultyMult();
+        const isFloor4Boss = (this.fIdx === 3);
+        const bossDef = FLOOR_4_BOSSES[this.bIdx % FLOOR_4_BOSSES.length];
+
+        this.grid = this.buildLabyrinth(st - 1);
+        this.signalConnected = false;
+        this.currentQuestion = null;
+        this.invuln = 1.0;
+
+        this.playerPos = { x: 1.5 * TILE, y: 1.5 * TILE };
+        this.mazeFox = { x: 1.5 * TILE, y: 1.5 * TILE };
+        this.signalNode = { x: 16.5 * TILE, y: 9.5 * TILE };
+        this.exitDoor = (st % 2 === 1)
+          ? { x: 16.5 * TILE, y: 1.5 * TILE }
+          : { x: 1.5 * TILE, y: 9.5 * TILE };
+
+        this.el("exit-instruction-box").classList.add("hidden");
+        this.el("signal-quiz").replaceChildren();
+        this.el("signal-feedback").textContent = "";
+        this.el("signal-prompt").textContent = "Acércate al nodo verde de SEÑAL para habilitar la salida del piso.";
+
+        const spawnCells = [
+          { col: 7, row: 1 },
+          { col: 5, row: 5 },
+          { col: 11, row: 5 },
+          { col: 8, row: 7 },
+          { col: 13, row: 3 }
+        ];
+        const enemyCount = isFloor4Boss ? 1 : Math.min(spawnCells.length, 2 + Math.floor((st - 1) / 4));
+        const shapes = ["shape-virus", "shape-worm", "shape-trojan"];
+
+        this.enemies = Array.from({ length: enemyCount }, (_, idx) => {
+          const sp = spawnCells[idx % spawnCells.length];
+          const boss = isFloor4Boss && idx === 0;
+          const speed = (72 + st * 5) * (boss ? 1.1 : 1);
+          const initDir = this.pickEnemyDirection(sp.col, sp.row, null, false);
+          return {
+            id: idx,
+            name: boss ? bossDef.name : `Amenaza ${BUILDINGS[this.bIdx].code}-${this.fIdx + 1}.${idx + 1}`,
+            hp: Math.round((boss ? bossDef.hpBase : 65) * diff),
+            minDmg: Math.round((boss ? bossDef.minDmg : 8) * diff),
+            maxDmg: Math.round((boss ? bossDef.maxDmg : 13) * diff),
+            shape: boss ? bossDef.shape : shapes[(st + idx) % shapes.length],
+            isBoss: boss,
+            bossIdx: this.bIdx,
+            skillName: boss ? bossDef.skillName : "Pulso Corrompido",
+            skillDesc: boss ? bossDef.skillDesc : "Ataque estándar de amenaza.",
+            col: sp.col,
+            row: sp.row,
+            x: (sp.col + 0.5) * TILE,
+            y: (sp.row + 0.5) * TILE,
+            dir: initDir,
+            speed
+          };
+        });
+
+        this.syncExploreHud();
+        this.el("map-log").textContent = isFloor4Boss
+          ? `Piso 4 de ${BUILDINGS[this.bIdx].name}: Jefe ${bossDef.name} (${bossDef.skillName}).`
+          : `Laberinto ${st}/16 (${diff}× dificultad). Conecta la SEÑAL y pasa por la SALIDA.`;
+      },
+
+      syncExploreHud() {
+        const role = ROLES[this.p.roleId] || ROLES.ceo;
+        const b = BUILDINGS[this.bIdx];
+        const diff = this.difficultyMult();
+
+        this.el("hud-role").textContent = `ROL: ${role.name.toUpperCase()}`;
+        this.el("hud-building").textContent = `EDIFICIO ${b.code} (${this.bIdx + 1}/4)`;
+        this.el("hud-floor").textContent = `PISO ${this.fIdx + 1} / 4`;
+        this.el("hud-signal").textContent = this.signalConnected ? "SEÑAL: CONECTADA" : "SEÑAL: PENDIENTE";
+        this.el("hud-signal").className = "badge " + (this.signalConnected ? "signal-ok" : "");
+        this.el("hud-kills").textContent = `BAJAS: ${this.enemiesDefeated}`;
+        this.el("hud-hp").textContent = `HP: ${this.p.hp}/${this.p.maxHp}`;
+        this.el("hud-en").textContent = `EN: ${this.p.energy}%`;
+        this.el("hud-cr").textContent = `CR: ${this.p.credits}`;
+        this.el("hud-god").classList.toggle("hidden", !this.godMode);
+
+        this.el("room-title").textContent = `${b.name} · ${b.floors[this.fIdx]}`;
+        this.el("st-diff").textContent = `${diff}×`;
+        this.el("st-enemies").textContent = String(this.enemies.length);
+        this.el("st-kills").textContent = String(this.enemiesDefeated);
+        this.el("st-signal").textContent = this.signalConnected ? "Conectada ✓" : "Desconectada";
+        this.el("st-exit").textContent = this.signalConnected ? "Pasa por SALIDA" : "Al conectar señal";
+
+        const exitBox = this.el("exit-instruction-box");
+        exitBox.classList.toggle("hidden", !this.signalConnected);
+        if (this.signalConnected) {
+          exitBox.innerHTML = (this.fIdx === 3)
+            ? "Camina sobre la <strong>SALIDA</strong> dorada para completar el edificio y volver al patio."
+            : "Camina sobre la <strong>SALIDA</strong> dorada para avanzar al siguiente piso.";
+        }
+      },
+
+      openSignalChallenge() {
+        if (this.signalConnected || this.currentQuestion) return;
+        const pool = QUESTIONS_BY_BUILDING[this.bIdx] || QUESTIONS_BY_BUILDING[0];
+        const qObj = pool[this.fIdx % pool.length];
+        this.currentQuestion = qObj;
+        this.keys = {};
+        this.el("signal-prompt").textContent = qObj.q;
+        const box = this.el("signal-quiz");
+        box.replaceChildren();
+        qObj.opts.forEach((txt, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = txt;
+          btn.onclick = () => this.answerSignal(idx);
+          box.appendChild(btn);
+        });
+      },
+
+      answerSignal(idx) {
+        if (!this.currentQuestion) return;
+        if (idx === this.currentQuestion.ans) {
+          this.signalConnected = true;
+          this.currentQuestion = null;
+          this.p.credits += 15 + this.p.creditBonus;
+          this.el("signal-quiz").replaceChildren();
+          this.el("signal-prompt").textContent = "¡Señal conectada! Camina sobre la SALIDA dorada para avanzar.";
+          this.el("signal-feedback").textContent = "✓ Señal activa. Pasa por la SALIDA dorada (aunque queden enemigos).";
+          this.syncExploreHud();
+        } else {
+          if (!this.godMode) this.p.hp = Math.max(1, this.p.hp - 12);
+          this.el("signal-feedback").textContent = this.godMode
+            ? "✗ Respuesta incorrecta (sin daño por modo wwssadfe). Intenta otra opción."
+            : "✗ Respuesta incorrecta (-12 HP). Intenta otra opción.";
+          this.syncExploreHud();
+        }
+      },
+
+      advanceFloor() {
+        if (!this.signalConnected) return;
+        this.keys = {};
+        this.p.hp = Math.min(this.p.maxHp, this.p.hp + 20);
+        this.p.energy = Math.min(100, this.p.energy + 25);
+        if (this.fIdx < 3) {
+          this.fIdx++;
+          this.setupFloor();
+        } else {
+          this.completedBuildings[this.bIdx] = true;
+          this.enterPatio();
+          this.el("patio-log").textContent = `¡Completaste ${BUILDINGS[this.bIdx].name}! Elige otro edificio para continuar.`;
+        }
+      },
+
+      startBattle(enemyIdx) {
+        this.activeEnemyIdx = enemyIdx;
+        this.keys = {};
+        this.battleWon = false;
+        const target = this.enemies[enemyIdx];
+        const role = ROLES[this.p.roleId] || ROLES.ceo;
+        this.e = {
+          name: target.name,
+          hp: target.hp,
+          maxHp: target.hp,
+          minDmg: target.minDmg,
+          maxDmg: target.maxDmg,
+          shape: target.shape,
+          isBoss: target.isBoss,
+          bossIdx: target.bossIdx,
+          skillName: target.skillName,
+          skillDesc: target.skillDesc
+        };
+        this.p.shield = false;
+        this.turn = true;
+        this.el("battle-end").classList.add("hidden");
+        this.el("btn-retry-battle").classList.add("hidden");
+        this.el("btn-after-battle").classList.remove("hidden");
+        this.el("player-role-label").textContent = `ROL: ${role.name.toUpperCase()}`;
+        this.el("player-style-title").textContent = `AGENTE · ${role.styleName}`;
+        this.el("bat-stage").textContent = `EDIFICIO ${BUILDINGS[this.bIdx].code} · PISO ${this.fIdx + 1}`;
+        this.el("battle-log").textContent = target.isBoss
+          ? `¡Jefe de piso ${this.e.name} interceptado! Habilidad: ${this.e.skillName}.`
+          : `¡${this.e.name} apareció en el laberinto!`;
+        this.renderBattle();
+        this.showView("battle");
+      },
+
+      renderBattle() {
+        this.el("enemy-name").textContent = this.e.name;
+        this.el("enemy-tag").textContent = this.e.isBoss ? `JEFE · ${this.e.skillName}` : "AMENAZA DIGITAL";
+        this.el("enemy-shape").className = "enemy-shape " + this.e.shape;
+        this.el("enemy-shape").innerHTML = this.e.shape === "shape-hand"
+          ? `<div class="finger f1"></div><div class="finger f2"></div><div class="finger f3"></div><div class="finger f4"></div><div class="palm"><div class="eye l"></div><div class="eye r"></div><div class="mouth"></div></div>`
+          : `<div class="core"><div class="eye l"></div><div class="eye r"></div><div class="mouth"></div></div>`;
+
+        this.el("enemy-hp").textContent = `${Math.max(0, this.e.hp)} / ${this.e.maxHp}`;
+        this.el("enemy-bar").style.width = `${Math.max(0, (this.e.hp / this.e.maxHp) * 100)}%`;
+        this.el("player-hp").textContent = `${Math.max(0, this.p.hp)} / ${this.p.maxHp}`;
+        this.el("player-bar").style.width = `${Math.max(0, (this.p.hp / this.p.maxHp) * 100)}%`;
+        this.el("bat-energy").textContent = `ENERGÍA: ${this.p.energy}%`;
+        this.el("bat-credits").textContent = `CRÉDITOS: ${this.p.credits} CR`;
+        this.el("bat-turn").textContent = this.turn ? "TURNO DEL JUGADOR" : "TURNO ENEMIGO";
+
+        for (let i = 0; i < 5; i++) {
+          const act = ACTIONS[this.slots[i]] || ACTIONS.attack;
+          const btn = this.el("btn-" + (i + 1));
+          const locked = act.type === "skill" && !this.isSkillUnlocked(act);
+          const noEnergy = act.type === "skill" && this.p.energy < act.cost;
+          const noItem = act.type === "item" && this.p[act.item] <= 0;
+          btn.textContent = `[${i + 1}] ${act.name}` + (act.cost ? ` (${act.cost}%)` : act.type === "item" ? ` (${this.p[act.item]})` : "");
+          btn.disabled = !this.turn || locked || noEnergy || noItem;
+        }
+      },
+
+      act(slotNum) {
+        if (!this.turn || this.mode !== "battle") return;
+        const act = ACTIONS[this.slots[slotNum - 1]] || ACTIONS.attack;
+        this.turn = false;
+        let msg = "";
+
+        if (act.type === "attack") {
+          const dmg = Math.round((this.p.weaponDmg + Math.floor(Math.random() * 6)) * this.p.dmgMult);
+          this.e.hp -= dmg;
+          msg = `Golpeas con ${this.p.weaponName} por ${dmg} de daño.`;
+          this.shake("enemy-sprite");
+        } else if (act.type === "defend") {
+          this.p.shield = true;
+          msg = "Escudo Antiestático listo (90% defensa + contraataque).";
+        } else if (act.type === "item") {
+          this.p[act.item]--;
+          if (act.item === "air") {
+            this.p.hp = Math.min(this.p.maxHp, this.p.hp + 35);
+            msg = "Usaste Aire Comprimido (+35 HP).";
+          } else {
+            this.p.hp = Math.min(this.p.maxHp, this.p.hp + 55);
+            this.p.energy = Math.min(100, this.p.energy + 25);
+            msg = "Usaste Alcohol Isopropílico (+55 HP y +25% Energía).";
+          }
+        } else if (act.type === "skill") {
+          this.p.energy -= act.cost;
+          if (act.mult) {
+            const dmg = Math.round(this.p.weaponDmg * act.mult * this.p.dmgMult);
+            this.e.hp -= dmg;
+            msg = `${act.name} inflige ${dmg} de daño.`;
+            this.shake("enemy-sprite");
+          }
+          if (act.heal) {
+            this.p.hp = Math.min(this.p.maxHp, this.p.hp + act.heal);
+            msg += ` +${act.heal} HP.`;
+          }
+          if (act.energyGain) {
+            this.p.energy = Math.min(100, this.p.energy + act.energyGain);
+            msg += ` +${act.energyGain}% EN.`;
+          }
+          if (act.energySteal) {
+            this.p.energy = Math.min(100, this.p.energy + act.energySteal);
+            msg += ` Roba ${act.energySteal}% EN.`;
+          }
+          if (act.giveShield) {
+            this.p.shield = true;
+            msg += " Escudo activado.";
+          }
+        }
+
+        this.el("battle-log").textContent = msg;
+        this.renderBattle();
+
+        if (this.e.hp <= 0) {
+          this.battleWon = true;
+          this.enemiesDefeated++;
+          const reward = (this.e.isBoss ? 85 : 25) + this.p.creditBonus;
+          this.p.credits += reward;
+          this.p.energy = Math.min(100, this.p.energy + 15);
+          this.el("battle-log").textContent = `${msg} ¡${this.e.name} eliminado! Total bajas: ${this.enemiesDefeated} (+${reward} CR).`;
+          this.el("end-title").textContent = "Amenaza Neutralizada";
+          this.el("end-desc").textContent = `Recompensa: +${reward} CR · Enemigos eliminados: ${this.enemiesDefeated}.`;
+          this.el("battle-end").classList.remove("hidden");
+          this.renderBattle();
+          return;
+        }
+
+        this.timer = setTimeout(() => this.enemyTurn(), 650);
+      },
+
+      enemyTurn() {
+        if (this.mode !== "battle") return;
+        let raw = this.e.minDmg + Math.floor(Math.random() * (this.e.maxDmg - this.e.minDmg + 1));
+        let skillNote = "";
+
+        // Habilidades distintas según el jefe del piso 4
+        if (this.e.isBoss) {
+          if (this.e.bossIdx === 0) {
+            // cortocircuito_x.exe: Corto de Voltaje
+            raw += 5;
+            if (!this.godMode) this.p.energy = Math.max(0, this.p.energy - 10);
+            skillNote = " [Corto de Voltaje: +5 daño y -10% EN]";
+          } else if (this.e.bossIdx === 1) {
+            // gusano_trama.exe: Inyección de Trama
+            raw = Math.round(raw * 1.25);
+            skillNote = " [Inyección de Trama: ráfaga ×1.25]";
+          } else if (this.e.bossIdx === 2) {
+            // troyano_ruta.exe: Suplantación IP
+            raw += 6;
+            if (!this.godMode) this.p.energy = Math.max(0, this.p.energy - 15);
+            skillNote = " [Suplantación IP: +6 daño y -15% EN]";
+          } else if (this.e.bossIdx === 3) {
+            // me dule lamano.exe: Golpe de Calambre
+            raw += 10;
+            skillNote = " [Golpe de Calambre: impacto crítico +10 daño]";
+          }
+        }
+
+        if (this.godMode) raw = 0;
+
+        let txt = `${this.e.name} usa ${this.e.skillName}${skillNote} por ${raw}. `;
+        if (this.p.shield) {
+          const reduced = this.godMode ? 0 : Math.max(1, Math.round(raw * 0.1));
+          const counter = Math.round(this.p.weaponDmg * 0.75 * this.p.dmgMult);
+          this.p.hp -= reduced;
+          this.p.shield = false;
+          this.e.hp -= counter;
+          txt = `¡Escudo bloquea 90% de ${this.e.skillName}! Recibes ${reduced} y contraatacas por ${counter}.`;
+          this.shake("enemy-sprite");
+        } else {
+          this.p.hp -= raw;
+          this.shake("player-sprite");
+        }
+
+        this.el("battle-log").textContent = txt;
+
+        if (this.p.hp <= 0) {
+          this.p.hp = 0;
+          this.renderBattle();
+          this.el("end-title").textContent = "Agente Desconectado";
+          this.el("end-desc").textContent = "La amenaza superó tus defensas en este piso.";
+          this.el("btn-after-battle").classList.add("hidden");
+          this.el("btn-retry-battle").classList.remove("hidden");
+          this.el("battle-end").classList.remove("hidden");
+          return;
+        }
+
+        this.turn = true;
+        this.renderBattle();
+      },
+
+      retryBattle() {
+        this.p.hp = this.p.maxHp;
+        this.p.energy = 100;
+        this.setupFloor();
+        this.showView("explore");
+      },
+
+      finishBattle() {
+        if (this.battleWon && this.activeEnemyIdx !== null) {
+          this.enemies.splice(this.activeEnemyIdx, 1);
+          this.activeEnemyIdx = null;
+        }
+        this.invuln = 1.4;
+        this.syncExploreHud();
+        this.showView("explore");
+      },
+
+      shake(id) {
+        const el = this.el(id);
+        el.classList.remove("hit");
+        void el.offsetWidth;
+        el.classList.add("hit");
+      },
+
+      openInventory() {
+        this.keys = {};
+        if (this.mode !== "inventory") this.prevMode = this.mode;
+        this.el("inv-kills").textContent = `BAJAS: ${this.enemiesDefeated}`;
+        this.el("inv-cr").textContent = `CRÉDITOS: ${this.p.credits} CR`;
+        this.renderInventory();
+        this.showView("inventory");
+      },
+
+      closeInventory() {
+        const target = ["patio", "explore", "battle"].includes(this.prevMode) ? this.prevMode : "patio";
+        if (target === "patio") this.syncPatioHud();
+        else if (target === "explore") this.syncExploreHud();
+        else if (target === "battle") this.renderBattle();
+        this.showView(target);
+      },
+
+      showInvTab(tab) {
+        document.querySelectorAll(".inv-tab").forEach((b, idx) => {
+          const names = ["slots", "weapons", "heal", "skills"];
+          b.classList.toggle("active", names[idx] === tab);
+        });
+        ["slots", "weapons", "heal", "skills"].forEach(t => {
+          this.el("tab-" + t).classList.toggle("hidden", t !== tab);
+        });
+      },
+
+      renderInventory() {
+        const skills = Object.values(ACTIONS).filter(a => a.type === "skill");
+
+        const slotsGrid = this.el("inv-slots-grid");
+        slotsGrid.replaceChildren();
+        skills.forEach(sk => {
+          const roleOk = !sk.roleOnly || sk.roleOnly === this.p.roleId;
+          const unlocked = this.isSkillUnlocked(sk);
+          const card = document.createElement("div");
+          card.className = "card-box " + (unlocked ? "" : "skill-locked") + (this.selectedSkillForSlot === sk.id ? " skill-active" : "");
+          const statusLabel = !roleOk
+            ? `Solo ${ROLES[sk.roleOnly].name}`
+            : (unlocked ? "Desbloqueada ✓" : `Requiere ${sk.killsNeeded} bajas (${this.enemiesDefeated}/${sk.killsNeeded})`);
+          card.innerHTML = `<div><h4>${sk.name}</h4><p>${sk.desc}</p><small style="color:#9db7c4;">${statusLabel}</small></div>`;
+          const btns = document.createElement("div");
+          btns.className = "slot-assign";
+          for (let s = 0; s < 5; s++) {
+            const sb = document.createElement("button");
+            sb.type = "button";
+            sb.className = "slot-btn " + (this.slots[s] === sk.id ? "used" : "");
+            sb.textContent = `S${s + 1}`;
+            sb.disabled = !unlocked;
+            sb.onclick = () => {
+              this.slots[s] = sk.id;
+              this.selectedSkillForSlot = sk.id;
+              this.renderInventory();
+            };
+            btns.appendChild(sb);
+          }
+          card.appendChild(btns);
+          slotsGrid.appendChild(card);
+        });
+
+        const wGrid = this.el("inv-weapons-grid");
+        wGrid.replaceChildren();
+        const allW = [{ id: "base", name: "Pulso Básico", dmg: 20, desc: "Herramienta inicial." }, ...WEAPONS];
+        allW.forEach(w => {
+          const owned = this.p.ownedWeapons.includes(w.id);
+          const active = this.p.weaponName === w.name;
+          const card = document.createElement("div");
+          card.className = "card-box " + (active ? "skill-active" : "");
+          card.innerHTML = `<div><h4>${w.name} (${w.dmg} DMG)</h4><p>${w.desc}</p></div>`;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = active ? "EQUIPADA" : owned ? "EQUIPAR" : "NO COMPRADA";
+          btn.disabled = !owned || active;
+          btn.onclick = () => {
+            this.p.weaponName = w.name;
+            this.p.weaponDmg = w.dmg;
+            this.renderInventory();
+          };
+          card.appendChild(btn);
+          wGrid.appendChild(card);
+        });
+
+        const hGrid = this.el("inv-heal-grid");
+        hGrid.replaceChildren();
+        [
+          { name: "Aire Comprimido", qty: this.p.air, desc: "Restaura +35 HP." },
+          { name: "Alcohol Isopropílico", qty: this.p.alcohol, desc: "Restaura +55 HP y +25% Energía." }
+        ].forEach(it => {
+          const card = document.createElement("div");
+          card.className = "card-box";
+          card.innerHTML = `<div><h4>${it.name}</h4><p>${it.desc}</p></div><strong>Cantidad: ${it.qty}</strong>`;
+          hGrid.appendChild(card);
+        });
+
+        const sGrid = this.el("inv-skills-grid");
+        sGrid.replaceChildren();
+        skills.forEach(sk => {
+          const roleOk = !sk.roleOnly || sk.roleOnly === this.p.roleId;
+          const unlocked = this.isSkillUnlocked(sk);
+          const card = document.createElement("div");
+          card.className = "card-box " + (unlocked ? "skill-active" : "skill-locked");
+          const label = !roleOk
+            ? `ROL ${ROLES[sk.roleOnly].name.toUpperCase()}`
+            : (unlocked ? "DESBLOQUEADA ✓" : `${this.enemiesDefeated}/${sk.killsNeeded} BAJAS`);
+          card.innerHTML = `<div><h4>${sk.name}</h4><p>${sk.desc}</p></div><strong>${label}</strong>`;
+          sGrid.appendChild(card);
+        });
+      },
+
+      openShop(byWalk = false) {
+        this.keys = {};
+        this.enteredShopByWalk = byWalk;
+        if (this.mode !== "shop") this.prevMode = this.mode;
+        this.el("shop-cr").textContent = `CRÉDITOS: ${this.p.credits} CR`;
+        this.el("shop-msg").textContent = "¡Bienvenido a la Cafetería de CONALEP Neza III!";
+        this.renderShopWeapons();
+        this.showView("shop");
+      },
+
+      closeShop() {
+        this.keys = {};
+        const target = ["patio", "explore", "battle"].includes(this.prevMode) ? this.prevMode : "patio";
+        if (target === "patio") {
+          if (this.enteredShopByWalk) {
+            this.patioPos = { x: 185, y: 345 };
+            this.patioFox = { x: 210, y: 345 };
+          }
+          this.enteredShopByWalk = false;
+          this.syncPatioHud();
+        } else if (target === "explore") {
+          this.syncExploreHud();
+        }
+        this.showView(target);
+      },
+
+      buyItem(type, cost) {
+        if (this.p.credits < cost) {
+          this.el("shop-msg").textContent = "No tienes suficientes créditos.";
+          return;
+        }
+        this.p.credits -= cost;
+        this.p[type]++;
+        this.el("shop-cr").textContent = `CRÉDITOS: ${this.p.credits} CR`;
+        this.el("shop-msg").textContent = `Compraste ${type === "air" ? "Aire Comprimido" : "Alcohol Isopropílico"}.`;
+      },
+
+      renderShopWeapons() {
+        const grid = this.el("weapons-grid");
+        grid.replaceChildren();
+        WEAPONS.forEach(w => {
+          const owned = this.p.ownedWeapons.includes(w.id);
+          const card = document.createElement("div");
+          card.className = "card-box";
+          card.innerHTML = `<div><h4>${w.name} (${w.dmg} DMG)</h4><p>${w.desc}</p></div>`;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = owned ? "ADQUIRIDA" : `COMPRAR (${w.cost} CR)`;
+          btn.disabled = owned || this.p.credits < w.cost;
+          btn.onclick = () => {
+            this.p.credits -= w.cost;
+            this.p.ownedWeapons.push(w.id);
+            this.p.weaponName = w.name;
+            this.p.weaponDmg = w.dmg;
+            this.el("shop-cr").textContent = `CRÉDITOS: ${this.p.credits} CR`;
+            this.el("shop-msg").textContent = `Compraste y equipaste ${w.name}.`;
+            this.renderShopWeapons();
+          };
+          card.appendChild(btn);
+          grid.appendChild(card);
+        });
+      },
+
+      blockedMaze(x, y, radius = 10) {
+        const corners = [
+          [x - radius, y - radius],
+          [x + radius, y - radius],
+          [x - radius, y + radius],
+          [x + radius, y + radius]
+        ];
+        return corners.some(([px, py]) => {
+          const col = Math.floor(px / TILE);
+          const row = Math.floor(py / TILE);
+          if (row < 0 || row >= this.grid.length || col < 0 || col >= this.grid[0].length) return true;
+          return this.grid[row][col] === "1";
+        });
+      },
+
+      followPet(petPos, leaderPos, dt) {
+        const dx = leaderPos.x - petPos.x;
+        const dy = leaderPos.y - petPos.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 24) {
+          const step = Math.min(dist - 22, 165 * dt);
+          petPos.x += (dx / dist) * step;
+          petPos.y += (dy / dist) * step;
+        }
+      },
+
+      updatePatio(dt) {
+        const dx = (+!!this.keys.ArrowRight) - (+!!this.keys.ArrowLeft);
+        const dy = (+!!this.keys.ArrowDown) - (+!!this.keys.ArrowUp);
+        const len = Math.hypot(dx, dy) || 1;
+        this.patioPos.x = Math.max(24, Math.min(696, this.patioPos.x + (dx / len) * 200 * dt));
+        this.patioPos.y = Math.max(24, Math.min(416, this.patioPos.y + (dy / len) * 200 * dt));
+
+        if (this.hasSiblingBond) {
+          this.followPet(this.patioFox, this.patioPos, dt);
+        }
+
+        if (Math.hypot(this.patioPos.x - 360, this.patioPos.y - 215) < 38 && !this.hasSiblingBond) {
+          this.claimTreeBond();
+        }
+
+        const doors = [
+          { x: 100, y: 66, bIdx: 0 },
+          { x: 270, y: 66, bIdx: 1 },
+          { x: 450, y: 66, bIdx: 2 },
+          { x: 620, y: 66, bIdx: 3 }
+        ];
+        for (const d of doors) {
+          if (Math.hypot(this.patioPos.x - d.x, this.patioPos.y - d.y) < 32) {
+            this.keys = {};
+            this.enterBuilding(d.bIdx);
+            return;
+          }
+        }
+        if (Math.hypot(this.patioPos.x - 115, this.patioPos.y - 374) < 34) {
+          this.keys = {};
+          this.openShop(true);
+        }
+      },
+
+      updateEnemies(dt) {
+        for (const en of this.enemies) {
+          const targetX = (en.col + 0.5) * TILE;
+          const targetY = (en.row + 0.5) * TILE;
+          const step = en.speed * dt;
+
+          if (en.dir.dx !== 0) {
+            const diffX = targetX - en.x;
+            if (Math.abs(diffX) <= step) {
+              en.x = targetX;
+              const nextCol = en.col + en.dir.dx;
+              if (this.canCellWalk(nextCol, en.row)) {
+                en.col = nextCol;
+              } else {
+                en.dir = this.pickEnemyDirection(en.col, en.row, en.dir, true);
+              }
+            } else {
+              en.x += Math.sign(diffX) * step;
+            }
+          } else if (en.dir.dy !== 0) {
+            const diffY = targetY - en.y;
+            if (Math.abs(diffY) <= step) {
+              en.y = targetY;
+              const nextRow = en.row + en.dir.dy;
+              if (this.canCellWalk(en.col, nextRow)) {
+                en.row = nextRow;
+              } else {
+                en.dir = this.pickEnemyDirection(en.col, en.row, en.dir, true);
+              }
+            } else {
+              en.y += Math.sign(diffY) * step;
+            }
+          } else {
+            en.dir = this.pickEnemyDirection(en.col, en.row, null, false);
+          }
+
+          const hitRadius = en.isBoss ? 14 : 11;
+          if (this.invuln === 0 && Math.hypot(this.playerPos.x - en.x, this.playerPos.y - en.y) < hitRadius + 11) {
+            const idx = this.enemies.indexOf(en);
+            this.startBattle(idx);
+            return;
+          }
+        }
+      },
+
+      update(dt) {
+        if (this.mode === "patio") {
+          this.updatePatio(dt);
+          return;
+        }
+        if (this.mode !== "explore" || this.currentQuestion) return;
+        this.invuln = Math.max(0, this.invuln - dt);
+
+        const dx = (+!!this.keys.ArrowRight) - (+!!this.keys.ArrowLeft);
+        const dy = (+!!this.keys.ArrowDown) - (+!!this.keys.ArrowUp);
+        const len = Math.hypot(dx, dy) || 1;
+        const speed = 185;
+        const nx = this.playerPos.x + (dx / len) * speed * dt;
+        const ny = this.playerPos.y + (dy / len) * speed * dt;
+        if (!this.blockedMaze(nx, this.playerPos.y, 10)) this.playerPos.x = nx;
+        if (!this.blockedMaze(this.playerPos.x, ny, 10)) this.playerPos.y = ny;
+
+        if (this.hasSiblingBond) {
+          this.followPet(this.mazeFox, this.playerPos, dt);
+        }
+
+        this.updateEnemies(dt);
+        if (this.mode !== "explore") return;
+
+        if (!this.signalConnected && Math.hypot(this.playerPos.x - this.signalNode.x, this.playerPos.y - this.signalNode.y) < 26) {
+          this.openSignalChallenge();
+        }
+
+        if (this.signalConnected && Math.hypot(this.playerPos.x - this.exitDoor.x, this.playerPos.y - this.exitDoor.y) < 26) {
+          this.keys = {};
+          this.advanceFloor();
+        }
+      },
+
+      drawFox(ctx, x, y) {
+        this.drawPixelSprite(ctx, FOX_PIXELS, x, y, 2, {
+          F: "#ff7b29",
+          W: "#ffe8d6"
+        });
+      },
+
+      drawAgentPixel(ctx, x, y, role) {
+        this.drawPixelSprite(ctx, AGENT_PIXELS, x, y, 2.4, {
+          H: "#e3b18c",
+          V: role.accent,
+          S: role.suit,
+          C: role.core,
+          L: role.legs
+        });
+      },
+
+      drawBuildingShape(ctx, x, idx, done) {
+        const w = 84;
+        const h = 50;
+        const left = x - w / 2;
+        const top = 22;
+
+        ctx.fillStyle = done ? "#1e5c48" : "#225882";
+        ctx.fillRect(left + 4, top - 6, w - 8, 6);
+
+        ctx.fillStyle = done ? "#164234" : "#194363";
+        ctx.fillRect(left, top, w, h);
+        ctx.strokeStyle = done ? "#42e69b" : "#35b8ed";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(left, top, w, h);
+
+        ctx.fillStyle = "#8be9fd";
+        if (idx === 0) {
+          ctx.fillRect(left + 8, top + 8, 12, 10);
+          ctx.fillRect(left + 64, top + 8, 12, 10);
+        } else if (idx === 1) {
+          ctx.fillRect(left + 10, top + 8, 64, 7);
+        } else if (idx === 2) {
+          ctx.fillRect(left + 10, top + 8, 18, 10);
+          ctx.fillRect(left + 56, top + 8, 18, 10);
+        } else {
+          ctx.fillStyle = "#c77dff";
+          ctx.fillRect(x - 10, top - 14, 20, 8);
+          ctx.fillStyle = "#e0aaff";
+          ctx.fillRect(left + 10, top + 8, 14, 10);
+          ctx.fillRect(left + 60, top + 8, 14, 10);
+        }
+
+        ctx.fillStyle = "#f4d35e";
+        ctx.fillRect(x - 8, top + h - 12, 16, 12);
+
+        ctx.fillStyle = "#e9f5f2";
+        ctx.font = "bold 10px monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(`EDIF ${BUILDINGS[idx].code}`, x, top + 28);
+      },
+
+      drawCafeteriaShape(ctx, cx, cy) {
+        const w = 112;
+        const h = 52;
+        const left = cx - w / 2;
+        const top = cy - h / 2;
+
+        const stripes = 7;
+        const sw = w / stripes;
+        for (let i = 0; i < stripes; i++) {
+          ctx.fillStyle = i % 2 === 0 ? "#ff3b4a" : "#ffe380";
+          ctx.fillRect(left + i * sw, top - 10, sw, 10);
+        }
+
+        ctx.fillStyle = "#4d2e12";
+        ctx.fillRect(left, top, w, h);
+        ctx.strokeStyle = "#f4d35e";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(left, top, w, h);
+
+        ctx.fillStyle = "#2b1909";
+        ctx.fillRect(left + 10, top + 26, w - 20, 14);
+        ctx.fillStyle = "#ffe380";
+        ctx.font = "bold 10px monospace";
+        ctx.textAlign = "center";
+        ctx.fillText("CAFETERÍA", cx, top + 16);
+      },
+
+      drawPatio() {
+        const canvas = this.el("patio-map");
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#0b1e24";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = "#15323d";
+        ctx.fillRect(50, 108, 620, 224);
+
+        const xs = [100, 270, 450, 620];
+        xs.forEach((x, i) => {
+          this.drawBuildingShape(ctx, x, i, this.completedBuildings[i]);
+        });
+
+        this.drawCafeteriaShape(ctx, 115, 374);
+
+        this.drawPixelSprite(ctx, TREE_PIXELS, 360, 212, 4, {
+          G: "#2ecc71",
+          B: "#6b3e1e"
+        });
+        ctx.fillStyle = "#b8f7cf";
+        ctx.font = "bold 10px monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(this.hasSiblingBond ? "ÁRBOL (LAZO ✓)" : "ÁRBOL (LAZO)", 360, 174);
+
+        if (this.hasSiblingBond) {
+          this.drawFox(ctx, this.patioFox.x, this.patioFox.y);
+        }
+
+        const r = ROLES[this.p.roleId] || ROLES.ceo;
+        this.drawAgentPixel(ctx, this.patioPos.x, this.patioPos.y, r);
+        ctx.fillStyle = "#fff";
+        ctx.font = "9px monospace";
+        ctx.fillText(r.name.toUpperCase(), this.patioPos.x, this.patioPos.y + 22);
+      },
+
+      drawMaze() {
+        const canvas = this.el("map");
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#08131d";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        for (let r = 0; r < this.grid.length; r++) {
+          for (let c = 0; c < this.grid[r].length; c++) {
+            if (this.grid[r][c] === "1") {
+              ctx.fillStyle = "#1d354a";
+              ctx.fillRect(c * TILE, r * TILE, TILE, TILE);
+              ctx.strokeStyle = "#396182";
+              ctx.strokeRect(c * TILE, r * TILE, TILE, TILE);
+            }
+          }
+        }
+
+        ctx.fillStyle = this.signalConnected ? "#276b52" : "#42e69b";
+        ctx.beginPath();
+        ctx.arc(this.signalNode.x, this.signalNode.y, 13, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#e9f5f2";
+        ctx.font = "bold 9px monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(this.signalConnected ? "RED OK" : "SEÑAL", this.signalNode.x, this.signalNode.y - 16);
+
+        ctx.fillStyle = this.signalConnected ? "#f4d35e" : "#495867";
+        ctx.fillRect(this.exitDoor.x - 12, this.exitDoor.y - 12, 24, 24);
+        ctx.fillStyle = this.signalConnected ? "#f4d35e" : "#9db7c4";
+        ctx.fillText("SALIDA", this.exitDoor.x, this.exitDoor.y - 16);
+
+        this.enemies.forEach(en => {
+          this.drawPixelSprite(ctx, VIRUS_PIXELS, en.x, en.y, en.isBoss ? 2.6 : 2, {
+            V: en.isBoss ? "#c77dff" : "#ff5267",
+            W: "#ffffff",
+            D: "#380915"
+          });
+          ctx.fillStyle = "#fff";
+          ctx.font = "bold 9px monospace";
+          ctx.fillText(en.isBoss ? "JEFE" : "VIRUS", en.x, en.y - 14);
+        });
+
+        if (this.hasSiblingBond) {
+          this.drawFox(ctx, this.mazeFox.x, this.mazeFox.y);
+        }
+
+        const role = ROLES[this.p.roleId] || ROLES.ceo;
+        ctx.globalAlpha = this.invuln > 0 && Math.floor(this.invuln * 10) % 2 === 0 ? 0.45 : 1;
+        this.drawAgentPixel(ctx, this.playerPos.x, this.playerPos.y, role);
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = role.accent;
+        ctx.font = "9px monospace";
+        ctx.fillText(role.name.toUpperCase(), this.playerPos.x, this.playerPos.y + 21);
+      },
+
+      draw() {
+        if (this.mode === "patio") this.drawPatio();
+        else if (this.mode === "explore") this.drawMaze();
+      },
+
+      loop(t) {
+        const dt = Math.min((t - this.lastTime) / 1000 || 0, 0.05);
+        this.lastTime = t;
+        this.update(dt);
+        this.draw();
+        requestAnimationFrame(ts => this.loop(ts));
+      },
+
+      activateCheat() {
+        this.godMode = true;
+        this.p.hp = this.p.maxHp;
+        this.p.energy = 100;
+        this.p.credits += 250;
+        if (this.mode === "patio") this.syncPatioHud();
+        if (this.mode === "explore") this.syncExploreHud();
+        if (this.mode === "battle") this.renderBattle();
+      }
+    };
+
+    const keyMap = { w: "ArrowUp", a: "ArrowLeft", s: "ArrowDown", d: "ArrowRight" };
+    addEventListener("keydown", e => {
+      const lower = e.key.toLowerCase();
+      if (/^[a-z]$/.test(lower)) {
+        game.cheatBuffer = (game.cheatBuffer + lower).slice(-8);
+        if (game.cheatBuffer === "wwssadfe") {
+          game.cheatBuffer = "";
+          game.activateCheat();
+        }
+      }
+      const k = keyMap[lower] || e.key;
+      if (k.startsWith("Arrow") && (game.mode === "explore" || game.mode === "patio")) {
+        e.preventDefault();
+        game.keys[k] = true;
+      }
+    });
+    addEventListener("keyup", e => {
+      const k = keyMap[e.key.toLowerCase()] || e.key;
+      game.keys[k] = false;
+    });
+    addEventListener("blur", () => { game.keys = {}; });
+
+    document.querySelectorAll("[data-key]").forEach(btn => {
+      btn.onpointerdown = e => {
+        e.preventDefault();
+        btn.setPointerCapture(e.pointerId);
+        game.keys[btn.dataset.key] = true;
+      };
+      btn.onpointerup = btn.onpointercancel = btn.onlostpointercapture = () => {
+        game.keys[btn.dataset.key] = false;
+      };
+    });
+
+    game.renderRoleCards();
+    requestAnimationFrame(ts => game.loop(ts));
+  </script>
+</body>
+</html>
